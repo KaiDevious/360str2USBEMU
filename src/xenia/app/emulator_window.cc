@@ -876,7 +876,16 @@ void EmulatorWindow::FileOpenDashboard() {
     return;
   }
 
-  const auto path = std::filesystem::absolute(selected_files[0]);
+  std::error_code path_error;
+  const auto path =
+      std::filesystem::absolute(selected_files[0], path_error);
+  if (path_error) {
+    xe::ui::ImGuiDialog::ShowMessageBox(
+        imgui_drawer_.get(), "Dashboard launch failed",
+        "The selected Dashboard path could not be resolved.");
+    return;
+  }
+
   const auto result = emulator_->LaunchDashboardXexFile(path);
   if (XFAILED(result)) {
     XELOGE("Failed to launch Dashboard executable: {:08X}", result);
