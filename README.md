@@ -20,7 +20,7 @@ The target is one integrated emulator, not a separate dashboard mockup or a seco
 
 The fork retains Xenia's upstream source tree and build system. Existing Xenia components include CPU, GPU, kernel, XAM, audio, input, and content-management code. Their presence is useful groundwork, but does **not** establish that retail NAND boot, the hypervisor boot chain, or the Dashboard is supported.
 
-The new `SystemBootController` tracks a separate lifecycle and performs basic, format-agnostic file checks. It does not parse NAND, execute firmware, or launch the Dashboard.
+The new `SystemBootController` tracks a separate lifecycle and performs basic, format-agnostic file checks. It does not parse NAND, execute firmware, or launch the Dashboard. Initial lifecycle and file-validation tests are included but have not yet been run.
 
 - [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
 - [Boot-path audit](docs/BOOT_PATH_AUDIT.md) — source-based examination of the current startup path and missing full-system pieces.
