@@ -67,6 +67,7 @@ jobs:
           --target=src\xenia-vfs-dump
           --target=tests\xenia-base-tests
           --target=tests\xenia-cpu-ppc-tests
+          --target=tests\xenia-kernel-tests
           -- /p:PlatformToolset=v142
 
       - name: Run existing base and PPC test suites
