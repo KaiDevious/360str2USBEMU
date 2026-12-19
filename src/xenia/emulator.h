@@ -193,6 +193,12 @@ class Emulator {
   // was an extracted STFS container.
   X_STATUS LaunchXexFile(const std::filesystem::path& path);
 
+  // Launches a user-provided extracted Xbox 360 Dashboard executable. Only
+  // dash.xex and $flash_dash.xex are accepted. The containing directory is
+  // mounted through the existing read-only XEX launch path; no system files
+  // are bundled or modified.
+  X_STATUS LaunchDashboardXexFile(const std::filesystem::path& path);
+
   // Launches a game from a disc image file (.iso, etc).
   X_STATUS LaunchDiscImage(const std::filesystem::path& path);
 
