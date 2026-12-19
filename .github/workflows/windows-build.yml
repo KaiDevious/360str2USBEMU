@@ -4,9 +4,15 @@ on:
   push:
     branches:
       - 360str2-development
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches:
       - 360str2-development
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +34,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      # Reuse generated projects, downloaded dependencies, and incremental build outputs.
+      # The run-specific key lets each successful run refresh the branch cache.
+      - name: Restore Windows build cache
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: windows-2022-v142-release-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            windows-2022-v142-release-${{ github.ref_name }}-
+            windows-2022-v142-release-refs-heads-360str2-development-
 
       - name: Set up Python
         uses: actions/setup-python@v5
