@@ -25,6 +25,7 @@ The new `SystemBootController` tracks a separate lifecycle and performs basic, f
 - [Dashboard XEX launch](docs/DASHBOARD_LAUNCH.md) — how the dedicated Dashboard launch path works and its current limitations.
 - [Dashboard compatibility matrix](docs/DASHBOARD_COMPATIBILITY.md) — test targets and a repeatable record format; Dashboard versions remain untested in this fork.
 - [Dashboard XAM test plan](docs/DASHBOARD_XAM_TEST_PLAN.md) — use XAM call logs and repeatable actions to identify runtime compatibility gaps.
+- [CI workflow](docs/CI_WORKFLOW.md) — fast checks on every change, cached full Windows builds for milestones, and scheduled validation.
 - [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
 - [Boot-path audit](docs/BOOT_PATH_AUDIT.md) — source-based examination of the current startup path and missing full-system pieces.
 - [Full-system roadmap](docs/360str2-system-roadmap.md) — staged development plan.
