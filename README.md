@@ -4,7 +4,7 @@
 
 360str2EMU uses Xenia as its emulation foundation and aims to extend it toward full Xbox 360 system emulation, including boot flow and the Xbox 360 Dashboard as guest software.
 
-> **Development status:** The repository retains the upstream Xenia foundation. A preliminary system-boot lifecycle scaffold and a dedicated Dashboard XEX launch entry point exist. Retail boot-chain execution and verified Dashboard runtime compatibility are not implemented; the new launcher has not yet been built or runtime-tested.
+> **Development status:** The repository retains the upstream Xenia foundation. A preliminary system-boot lifecycle scaffold and a dedicated Dashboard XEX launch entry point exist. Windows CI now builds the emulator and test targets and passes the existing base/PPC suites plus the 360str2 system-boot tests. Retail boot-chain execution and verified Dashboard runtime compatibility are not implemented; the Dashboard launcher has not yet been runtime-tested.
 
 ## Project direction
 
@@ -20,9 +20,12 @@ The target is one integrated emulator, not a separate dashboard mockup or a seco
 
 The fork retains Xenia's upstream source tree and build system. Existing Xenia components include CPU, GPU, kernel, XAM, audio, input, and content-management code. Their presence is useful groundwork, but does **not** establish that retail NAND boot, the hypervisor boot chain, or the Dashboard is supported.
 
-The new `SystemBootController` tracks a separate lifecycle and performs basic, format-agnostic file checks. A Dashboard-specific file picker now routes user-supplied `dash.xex` / `$flash_dash.xex` files through Xenia's existing read-only XEX launch path. This is not retail boot and does not guarantee Dashboard compatibility. Initial lifecycle and file-validation tests are included but have not yet been run.
+The new `SystemBootController` tracks a separate lifecycle and performs basic, format-agnostic file checks. A Dashboard-specific file picker routes user-supplied `dash.xex` / `$flash_dash.xex` files through Xenia's existing read-only XEX launch path. This is not retail boot and does not guarantee Dashboard compatibility. The system-boot validation tests are now built and run by Windows CI.
 
-- [Dashboard XEX launch](docs/DASHBOARD_LAUNCH.md) — how the dedicated Dashboard launch path works and its current limitations.\n- [Dashboard compatibility matrix](docs/DASHBOARD_COMPATIBILITY.md) — test targets and a repeatable record format; all entries remain untested in this fork.\n- [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
+- [Dashboard XEX launch](docs/DASHBOARD_LAUNCH.md) — how the dedicated Dashboard launch path works and its current limitations.
+- [Dashboard compatibility matrix](docs/DASHBOARD_COMPATIBILITY.md) — test targets and a repeatable record format; Dashboard versions remain untested in this fork.
+- [Dashboard XAM test plan](docs/DASHBOARD_XAM_TEST_PLAN.md) — use XAM call logs and repeatable actions to identify runtime compatibility gaps.
+- [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
 - [Boot-path audit](docs/BOOT_PATH_AUDIT.md) — source-based examination of the current startup path and missing full-system pieces.
 - [Full-system roadmap](docs/360str2-system-roadmap.md) — staged development plan.
 
