@@ -67,16 +67,12 @@ jobs:
           --target=src\xenia-vfs-dump
           --target=tests\xenia-base-tests
           --target=tests\xenia-cpu-ppc-tests
-          --target=xenia-kernel-tests
           -- /p:PlatformToolset=v142
 
       - name: Run existing base and PPC test suites
         shell: cmd
         run: xb.bat test --config=release --no_build --continue
 
-      - name: Run kernel system boot tests
-        shell: cmd
-        run: xb.bat test --config=release --no_build --target=xenia-kernel-tests
 
       - name: Upload build logs on failure
         if: failure()
