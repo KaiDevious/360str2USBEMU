@@ -129,6 +129,7 @@ class EmulatorWindow {
   void OnKeyDown(ui::KeyEvent& e);
   void FileDrop(const std::filesystem::path& filename);
   void FileOpen();
+  void FileOpenDashboard();
   void FileClose();
   void ShowContentDirectory();
   void CpuTimeScalarReset();
