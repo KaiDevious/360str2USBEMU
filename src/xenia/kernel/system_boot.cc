@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <string_view>
 #include <system_error>
 
 namespace xe {
@@ -93,7 +94,19 @@ bool SystemBootDevicePlan::AddReadOnlyDevice(
     return false;
   }
 
-  const bool expects_directory = type == SystemBootDeviceType::kHostDirectory;
+  bool expects_directory = false;
+  switch (type) {
+    case SystemBootDeviceType::kHostDirectory:
+      expects_directory = true;
+      break;
+    case SystemBootDeviceType::kDiscImage:
+    case SystemBootDeviceType::kStfsContainer:
+      break;
+    default:
+      last_error_ = SystemBootDeviceError::kBackingPathWrongType;
+      return false;
+  }
+
   if (expects_directory != std::filesystem::is_directory(status) ||
       (!expects_directory && !std::filesystem::is_regular_file(status))) {
     last_error_ = SystemBootDeviceError::kBackingPathWrongType;
@@ -112,8 +125,7 @@ bool SystemBootDevicePlan::AddReadOnlyDevice(
     }
   }
 
-  devices_.push_back(
-      {type, mount_path, backing_path, true});
+  devices_.push_back({type, mount_path, backing_path, true});
   return true;
 }
 
