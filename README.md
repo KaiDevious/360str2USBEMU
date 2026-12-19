@@ -20,7 +20,8 @@ The target is one integrated emulator, not a separate dashboard mockup or a seco
 
 The fork retains Xenia's upstream source tree and build system. Existing Xenia components include CPU, GPU, kernel, XAM, audio, input, and content-management code. Their presence is useful groundwork, but does **not** establish that retail NAND boot, the hypervisor boot chain, or the Dashboard is supported.
 
-See [the full-system roadmap](docs/360str2-system-roadmap.md) for the staged plan and known gaps.
+- [Boot-path audit](docs/BOOT_PATH_AUDIT.md) — source-based examination of the current startup path and missing full-system pieces.
+- [Full-system roadmap](docs/360str2-system-roadmap.md) — staged development plan.
 
 ## Legal and system-file policy
 
