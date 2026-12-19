@@ -1,0 +1,49 @@
+name: Fast validation
+
+on:
+  push:
+    branches:
+      - 360str2-development
+  pull_request:
+    branches:
+      - 360str2-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Fast repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed lines for whitespace errors
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git diff --check "$PR_BASE_SHA...$PR_HEAD_SHA"
+          elif [[ "$EVENT_BEFORE" =~ ^0+$ ]]; then
+            git diff --check HEAD^ HEAD
+          else
+            git diff --check "$EVENT_BEFORE" "$EVENT_SHA"
+          fi
+
+      - name: Report fast validation result
+        run: echo "Fast repository validation passed."
