@@ -22,7 +22,7 @@ The fork retains Xenia's upstream source tree and build system. Existing Xenia c
 
 The new `SystemBootController` tracks a separate lifecycle and performs basic, format-agnostic file checks. A Dashboard-specific file picker now routes user-supplied `dash.xex` / `$flash_dash.xex` files through Xenia's existing read-only XEX launch path. This is not retail boot and does not guarantee Dashboard compatibility. Initial lifecycle and file-validation tests are included but have not yet been run.
 
-- [Dashboard XEX launch](docs/DASHBOARD_LAUNCH.md) — how the dedicated Dashboard launch path works and its current limitations.\n- [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
+- [Dashboard XEX launch](docs/DASHBOARD_LAUNCH.md) — how the dedicated Dashboard launch path works and its current limitations.\n- [Dashboard compatibility matrix](docs/DASHBOARD_COMPATIBILITY.md) — test targets and a repeatable record format; all entries remain untested in this fork.\n- [System boot foundation](docs/SYSTEM_BOOT_FOUNDATION.md) — lifecycle states, validation boundary, and next steps.
 - [Boot-path audit](docs/BOOT_PATH_AUDIT.md) — source-based examination of the current startup path and missing full-system pieces.
 - [Full-system roadmap](docs/360str2-system-roadmap.md) — staged development plan.
 
