@@ -326,6 +326,36 @@ X_STATUS Emulator::LaunchXexFile(const std::filesystem::path& path) {
   return CompleteLaunch(path, fs_path);
 }
 
+X_STATUS Emulator::LaunchDashboardXexFile(
+    const std::filesystem::path& path) {
+  if (path.empty()) {
+    XELOGE("No Dashboard executable path was provided");
+    return X_STATUS_INVALID_PARAMETER;
+  }
+
+  const auto extension =
+      xe::utf8::lower_ascii(xe::path_to_utf8(path.extension()));
+  const auto file_name =
+      xe::utf8::lower_ascii(xe::path_to_utf8(path.filename()));
+  if (extension != ".xex" ||
+      (file_name != "dash.xex" && file_name != "$flash_dash.xex")) {
+    XELOGE("Dashboard launch requires dash.xex or $flash_dash.xex");
+    return X_STATUS_INVALID_PARAMETER;
+  }
+
+  std::error_code error;
+  if (!std::filesystem::is_regular_file(path, error)) {
+    XELOGE("Dashboard executable is not a readable regular file: {}",
+           xe::path_to_utf8(path));
+    return error ? X_STATUS_UNSUCCESSFUL : X_STATUS_NO_SUCH_FILE;
+  }
+
+  // LaunchXexFile mounts the executable's containing directory read-only at
+  // the existing game:\ and d:\ aliases, preserving adjacent Dashboard
+  // support files and reusing Xenia's established XEX loader.
+  return LaunchXexFile(path);
+}
+
 X_STATUS Emulator::LaunchDiscImage(const std::filesystem::path& path) {
   auto mount_path = "\\Device\\Cdrom0";
 
