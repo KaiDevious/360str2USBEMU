@@ -26,9 +26,9 @@ The selected file's parent directory is mounted read-only using the same host-di
 
 ## Compatibility work still needed
 
-Dashboard execution depends on Xenia's existing HLE kernel/XAM implementation and the behavior of the specific Dashboard build. Expect incomplete shell functions, broken URI handlers, missing services, rendering/font issues, or crashes until those gaps are researched and implemented. Validate each Dashboard version independently and record the exact build and observed behavior.
+Dashboard execution depends on Xenia's existing HLE kernel/XAM implementation and the behavior of the specific Dashboard build. Expect incomplete shell functions, broken URI handlers, missing services, rendering/font issues, or crashes until those gaps are researched and implemented. Validate each Dashboard version independently and record the exact Xenia commit, Dashboard version, settings, and observed behavior.\n\nThe [Xenia Canary Dashboard guide](https://github.com/xenia-canary/xenia-canary/wiki/Dashboard) describes launching an extracted 1888 Dashboard with `dash.xex`, then launching later extracted updates with `$flash_dash.xex`. That older guide warns that versions newer than approximately 13604 may not work. More recent community demonstrations have shown later Metro builds running in particular Canary revisions, so the old version cutoff should not be treated as a universal limit. Compatibility is build-specific. Some demonstrations also use `protect_zero = false`; this is a workaround to test when a build crashes, not a setting that 360str2EMU forces globally.
 
-The launch path itself has not yet been compiled or runtime-tested in this development environment. A successful file selection is not proof that the Dashboard executed.
+The launch path itself has not yet been compiled or runtime-tested in this development environment. A successful file selection is not proof that the Dashboard executed. The picker also reports path-resolution and launch failures rather than silently accepting an invalid selection.
 
 ## Implementation
 
