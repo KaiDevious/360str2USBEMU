@@ -334,27 +334,34 @@ X_STATUS Emulator::LaunchDashboardXexFile(
     return X_STATUS_INVALID_PARAMETER;
   }
 
+  std::error_code error;
+  const auto absolute_path = std::filesystem::absolute(path, error);
+  if (error) {
+    XELOGE("Unable to resolve Dashboard executable path: {}",
+           xe::path_to_utf8(path));
+    return X_STATUS_UNSUCCESSFUL;
+  }
+
   const auto extension =
-      xe::utf8::lower_ascii(xe::path_to_utf8(path.extension()));
+      xe::utf8::lower_ascii(xe::path_to_utf8(absolute_path.extension()));
   const auto file_name =
-      xe::utf8::lower_ascii(xe::path_to_utf8(path.filename()));
+      xe::utf8::lower_ascii(xe::path_to_utf8(absolute_path.filename()));
   if (extension != ".xex" ||
       (file_name != "dash.xex" && file_name != "$flash_dash.xex")) {
     XELOGE("Dashboard launch requires dash.xex or $flash_dash.xex");
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  std::error_code error;
-  if (!std::filesystem::is_regular_file(path, error)) {
-    XELOGE("Dashboard executable is not a readable regular file: {}",
-           xe::path_to_utf8(path));
+  if (!std::filesystem::is_regular_file(absolute_path, error)) {
+    XELOGE("Dashboard executable is not a regular file: {}",
+           xe::path_to_utf8(absolute_path));
     return error ? X_STATUS_UNSUCCESSFUL : X_STATUS_NO_SUCH_FILE;
   }
 
   // LaunchXexFile mounts the executable's containing directory read-only at
-  // the existing game:\ and d:\ aliases, preserving adjacent Dashboard
+  // the existing game:\\ and d:\\ aliases, preserving adjacent Dashboard
   // support files and reusing Xenia's established XEX loader.
-  return LaunchXexFile(path);
+  return LaunchXexFile(absolute_path);
 }
 
 X_STATUS Emulator::LaunchDiscImage(const std::filesystem::path& path) {
