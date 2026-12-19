@@ -7,13 +7,9 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-  pull_request:
-    branches:
-      - 360str2-development
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
   workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
 
 permissions:
   contents: read
@@ -24,6 +20,9 @@ concurrency:
 
 jobs:
   windows:
+    # Automatic full builds are opt-in via [full-ci]; use Actions > Run workflow
+    # for milestone builds. A weekly run catches issues between milestones.
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[full-ci]')
     name: Windows x64 (VS 2022 / MSVC v142)
     runs-on: windows-2022
     timeout-minutes: 90
