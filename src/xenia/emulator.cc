@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cinttypes>
+#include <system_error>
 
 #include "config.h"
 #include "third_party/fmt/include/fmt/format.h"
