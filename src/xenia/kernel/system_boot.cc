@@ -85,12 +85,13 @@ bool SystemBootDevicePlan::AddReadOnlyDevice(
 
   std::error_code error;
   const auto status = std::filesystem::status(backing_path, error);
-  if (error) {
-    last_error_ = SystemBootDeviceError::kBackingPathIoError;
+  if (error == std::errc::no_such_file_or_directory ||
+      (!error && !std::filesystem::exists(status))) {
+    last_error_ = SystemBootDeviceError::kBackingPathNotFound;
     return false;
   }
-  if (!std::filesystem::exists(status)) {
-    last_error_ = SystemBootDeviceError::kBackingPathNotFound;
+  if (error) {
+    last_error_ = SystemBootDeviceError::kBackingPathIoError;
     return false;
   }
 
