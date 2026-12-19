@@ -51,7 +51,7 @@ The error enum distinguishes missing input, missing files, non-regular files, em
 - Boot-time storage/device layout.
 - Retail kernel startup or Dashboard loading.
 - Emulator UI or command-line wiring.
-- Automated unit tests or a verified build.
+- The initial unit tests are present, but have not yet been run in a build environment.
 
 ## Next implementation step
 
