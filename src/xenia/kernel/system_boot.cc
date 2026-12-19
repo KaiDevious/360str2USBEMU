@@ -52,7 +52,7 @@ bool SystemBootController::ValidateSource(
     return false;
   }
 
-  const uintmax_t source_size = std::filesystem::file_size(source_path_, error);
+  const std::uintmax_t source_size = std::filesystem::file_size(source_path_, error);
   if (error) {
     Fail(SystemBootError::kSourceIoError);
     return false;
