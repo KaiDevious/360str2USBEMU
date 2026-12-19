@@ -13,6 +13,8 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <string>
+#include <vector>
 
 namespace xe {
 namespace kernel {
@@ -41,6 +43,50 @@ enum class SystemBootError : uint8_t {
 struct SystemBootStatus {
   SystemBootState state = SystemBootState::kIdle;
   SystemBootError error = SystemBootError::kNone;
+};
+
+// Describes a future read-only guest device mount. Adding a spec validates
+// the host path and mount name only; it does not create or register a VFS
+// Device and does not imply that the backing format is supported.
+enum class SystemBootDeviceType : uint8_t {
+  kHostDirectory,
+  kDiscImage,
+  kStfsContainer,
+};
+
+enum class SystemBootDeviceError : uint8_t {
+  kNone,
+  kMissingMountPath,
+  kInvalidMountPath,
+  kMissingBackingPath,
+  kBackingPathNotFound,
+  kBackingPathIoError,
+  kBackingPathWrongType,
+  kDuplicateMountPath,
+};
+
+struct SystemBootDeviceSpec {
+  SystemBootDeviceType type;
+  std::string mount_path;
+  std::filesystem::path backing_path;
+  bool read_only = true;
+};
+
+class SystemBootDevicePlan {
+ public:
+  // Accepts only absolute guest device paths and existing backing paths of
+  // the expected broad filesystem type. File contents are not inspected.
+  bool AddReadOnlyDevice(SystemBootDeviceType type,
+                         const std::string& mount_path,
+                         const std::filesystem::path& backing_path);
+
+  void Clear();
+  const std::vector<SystemBootDeviceSpec>& devices() const { return devices_; }
+  SystemBootDeviceError last_error() const { return last_error_; }
+
+ private:
+  std::vector<SystemBootDeviceSpec> devices_;
+  SystemBootDeviceError last_error_ = SystemBootDeviceError::kNone;
 };
 
 // Tracks a future full-system boot independently of Xenia's existing
