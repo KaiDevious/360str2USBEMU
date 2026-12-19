@@ -4,6 +4,8 @@
 
 The first code foundation for full-system boot is in:
 
+- `src/xenia/emulator.h` — exposes `Emulator::PrepareSystemBoot(path)` and read-only status access, without changing title-launch behavior.
+
 - `src/xenia/kernel/system_boot.h`
 - `src/xenia/kernel/system_boot.cc`
 
@@ -51,6 +53,7 @@ The error enum distinguishes missing input, missing files, non-regular files, em
 - Boot-time storage/device layout.
 - Retail kernel startup or Dashboard loading.
 - Emulator UI or command-line wiring.
+- Actual boot execution through `Emulator::PrepareSystemBoot` (that method currently validates the source only).
 - The initial unit tests are present, but have not yet been run in a build environment.
 
 ## Next implementation step
