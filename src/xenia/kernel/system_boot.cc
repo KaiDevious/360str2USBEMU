@@ -10,10 +10,117 @@
 
 #include "xenia/kernel/system_boot.h"
 
+#include <algorithm>
+#include <cctype>
 #include <system_error>
 
 namespace xe {
 namespace kernel {
+
+namespace {
+
+std::string FoldMountPath(const std::string& path) {
+  std::string folded = path;
+  std::transform(folded.begin(), folded.end(), folded.begin(),
+                 [](unsigned char value) {
+                   return static_cast<char>(std::tolower(value));
+                 });
+  return folded;
+}
+
+bool IsValidGuestDevicePath(const std::string& path) {
+  if (path.size() < 2 || path.front() != '\\' ||
+      path.back() == '\\' || path.find('/') != std::string::npos) {
+    return false;
+  }
+
+  size_t component_start = 1;
+  while (component_start <= path.size()) {
+    const size_t separator = path.find('\\', component_start);
+    const size_t component_end =
+        separator == std::string::npos ? path.size() : separator;
+    const std::string_view component(path.data() + component_start,
+                                     component_end - component_start);
+    if (component.empty() || component == "." || component == "..") {
+      return false;
+    }
+    if (separator == std::string::npos) {
+      break;
+    }
+    component_start = separator + 1;
+  }
+  return true;
+}
+
+}  // namespace
+
+bool SystemBootDevicePlan::AddReadOnlyDevice(
+    SystemBootDeviceType type, const std::string& mount_path,
+    const std::filesystem::path& backing_path) {
+  last_error_ = SystemBootDeviceError::kNone;
+
+  if (mount_path.empty()) {
+    last_error_ = SystemBootDeviceError::kMissingMountPath;
+    return false;
+  }
+  if (!IsValidGuestDevicePath(mount_path)) {
+    last_error_ = SystemBootDeviceError::kInvalidMountPath;
+    return false;
+  }
+  if (backing_path.empty()) {
+    last_error_ = SystemBootDeviceError::kMissingBackingPath;
+    return false;
+  }
+
+  const std::string folded_mount_path = FoldMountPath(mount_path);
+  const auto duplicate = std::find_if(
+      devices_.begin(), devices_.end(), [&](const SystemBootDeviceSpec& spec) {
+        return FoldMountPath(spec.mount_path) == folded_mount_path;
+      });
+  if (duplicate != devices_.end()) {
+    last_error_ = SystemBootDeviceError::kDuplicateMountPath;
+    return false;
+  }
+
+  std::error_code error;
+  const auto status = std::filesystem::status(backing_path, error);
+  if (error) {
+    last_error_ = SystemBootDeviceError::kBackingPathIoError;
+    return false;
+  }
+  if (!std::filesystem::exists(status)) {
+    last_error_ = SystemBootDeviceError::kBackingPathNotFound;
+    return false;
+  }
+
+  const bool expects_directory = type == SystemBootDeviceType::kHostDirectory;
+  if (expects_directory != std::filesystem::is_directory(status) ||
+      (!expects_directory && !std::filesystem::is_regular_file(status))) {
+    last_error_ = SystemBootDeviceError::kBackingPathWrongType;
+    return false;
+  }
+
+  if (!expects_directory) {
+    const auto size = std::filesystem::file_size(backing_path, error);
+    if (error) {
+      last_error_ = SystemBootDeviceError::kBackingPathIoError;
+      return false;
+    }
+    if (size == 0) {
+      last_error_ = SystemBootDeviceError::kBackingPathWrongType;
+      return false;
+    }
+  }
+
+  devices_.push_back(
+      {type, mount_path, backing_path, true});
+  return true;
+}
+
+void SystemBootDevicePlan::Clear() {
+  devices_.clear();
+  last_error_ = SystemBootDeviceError::kNone;
+}
 
 bool SystemBootController::ValidateSource(
     const std::filesystem::path& source_path) {
@@ -52,7 +159,8 @@ bool SystemBootController::ValidateSource(
     return false;
   }
 
-  const std::uintmax_t source_size = std::filesystem::file_size(source_path_, error);
+  const std::uintmax_t source_size =
+      std::filesystem::file_size(source_path_, error);
   if (error) {
     Fail(SystemBootError::kSourceIoError);
     return false;
