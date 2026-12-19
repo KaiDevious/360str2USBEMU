@@ -511,6 +511,9 @@ bool EmulatorWindow::Initialize() {
     file_menu->AddChild(
         MenuItem::Create(MenuItem::Type::kString, "&Open...", "Ctrl+O",
                          std::bind(&EmulatorWindow::FileOpen, this)));
+    file_menu->AddChild(MenuItem::Create(
+        MenuItem::Type::kString, "Open &Dashboard...",
+        std::bind(&EmulatorWindow::FileOpenDashboard, this)));
 #ifdef DEBUG
     file_menu->AddChild(
         MenuItem::Create(MenuItem::Type::kString, "Close",
@@ -846,6 +849,41 @@ void EmulatorWindow::FileOpen() {
       // TODO: Display a message box.
       XELOGE("Failed to launch target: {:08X}", result);
     }
+  }
+}
+
+void EmulatorWindow::FileOpenDashboard() {
+  if (!emulator_initialized_) {
+    return;
+  }
+
+  auto file_picker = xe::ui::FilePicker::Create();
+  file_picker->set_mode(ui::FilePicker::Mode::kOpen);
+  file_picker->set_type(ui::FilePicker::Type::kFile);
+  file_picker->set_multi_selection(false);
+  file_picker->set_title("Select Extracted Xbox 360 Dashboard Executable");
+  file_picker->set_extensions({
+      {"Dashboard Executable (*.xex)", "*.xex"},
+      {"All Files (*.*)", "*.*"},
+  });
+
+  if (!file_picker->Show(window_.get())) {
+    return;
+  }
+
+  const auto selected_files = file_picker->selected_files();
+  if (selected_files.empty()) {
+    return;
+  }
+
+  const auto path = std::filesystem::absolute(selected_files[0]);
+  const auto result = emulator_->LaunchDashboardXexFile(path);
+  if (XFAILED(result)) {
+    XELOGE("Failed to launch Dashboard executable: {:08X}", result);
+    xe::ui::ImGuiDialog::ShowMessageBox(
+        imgui_drawer_.get(), "Dashboard launch failed",
+        "Select an extracted dash.xex or $flash_dash.xex file. "
+        "The executable's adjacent Dashboard files must remain in its folder.");
   }
 }
 
