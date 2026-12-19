@@ -22,9 +22,10 @@ Run the full workflow in either of these ways:
 - Open GitHub Actions, select **Windows build and tests**, and choose
   **Run workflow** on `360str2-development`.
 
-The workflow also runs weekly as a scheduled safety check. Documentation-only
-pushes are excluded from the full build. Manual and scheduled runs are not
-excluded by path filters.
+Documentation-only pushes are excluded from the full build. Manual runs are
+not excluded by path filters. The repository default branch is `master`, so a
+scheduled workflow would run against that branch rather than this development
+branch; scheduled execution is therefore intentionally not enabled here.
 
 ## 3. Build cache
 
