@@ -73,6 +73,18 @@ jobs:
         shell: cmd
         run: xb.bat test --config=release --no_build --continue
 
+      - name: Run 360str2 system boot tests
+        shell: pwsh
+        run: |
+          $testBinary = "build/bin/Windows/Release/xenia-kernel-tests.exe"
+          if (-not (Test-Path $testBinary)) {
+            throw "System boot test binary was not produced: $testBinary"
+          }
+          & $testBinary
+          if ($LASTEXITCODE -ne 0) {
+            throw "System boot tests failed with exit code $LASTEXITCODE"
+          }
+
 
       - name: Upload build logs on failure
         if: failure()
