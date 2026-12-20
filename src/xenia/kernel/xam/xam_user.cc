@@ -501,22 +501,22 @@ dword_result_t XamUserAreUsersFriends_entry(dword_t user_index, dword_t unk1,
     }
   }
 
+  if (out_value && overlapped_ptr) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
   if (out_value) {
-    assert_true(!overlapped_ptr);
     *out_value = result == X_ERROR_SUCCESS ? are_friends : 0;
     return result;
-  } else if (overlapped_ptr) {
-    assert_true(!out_value);
+  }
+  if (overlapped_ptr) {
     kernel_state()->CompleteOverlappedImmediateEx(
         overlapped_ptr,
         result == X_ERROR_SUCCESS ? X_ERROR_SUCCESS : X_ERROR_FUNCTION_FAILED,
         X_HRESULT_FROM_WIN32(result),
         result == X_ERROR_SUCCESS ? are_friends : 0);
     return X_ERROR_IO_PENDING;
-  } else {
-    assert_always();
-    return X_ERROR_INVALID_PARAMETER;
   }
+  return X_ERROR_INVALID_PARAMETER;
 }
 DECLARE_XAM_EXPORT1(XamUserAreUsersFriends, kUserProfiles, kStub);
 
@@ -760,7 +760,9 @@ DECLARE_XAM_EXPORT1(XamSessionCreateHandle, kUserProfiles, kStub);
 
 dword_result_t XamSessionRefObjByHandle_entry(dword_t handle,
                                               lpdword_t obj_ptr) {
-  assert_true(handle == 0xCAFEDEAD);
+  if (!obj_ptr || handle != 0xCAFEDEAD) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
   // TODO(PermaNull): Implement this properly,
   // For the time being returning 0xDEADF00D will prevent crashing.
   *obj_ptr = 0xDEADF00D;
