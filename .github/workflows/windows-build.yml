@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   windows:
-    # Automatic full builds are opt-in via [full-ci]; use Actions > Run workflow
-    # for milestone builds. A weekly run catches issues between milestones.
+    # Full builds run on [full-ci] pushes or manual workflow_dispatch.
+    # Fast validation still runs on every push and pull request.
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[full-ci]')
     name: Windows x64 (VS 2022 / MSVC v142)
     runs-on: windows-2022
