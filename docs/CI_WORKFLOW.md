@@ -27,13 +27,22 @@ not excluded by path filters. The repository default branch is `master`, so a
 scheduled workflow would run against that branch rather than this development
 branch; scheduled execution is therefore intentionally not enabled here.
 
-## 3. Build cache
+## 3. Build caches
 
-The Windows workflow restores the `build` directory from the most recent
-compatible branch cache and saves a new cache for each run. This can reduce
-setup and incremental build work, but cache misses, toolchain changes, or
-large source changes can still require a long build. The first run after
-enabling caching is expected to populate the cache.
+The Windows workflow uses two separate caches:
+
+- **Git submodules:** restores `third_party` and `.git/modules`, then runs
+  `git submodule sync` and `git submodule update --init --recursive` so the
+  working trees are checked out at the exact revisions recorded by the commit.
+  Checkout credentials are not persisted in this workflow.
+- **Build outputs:** restores the `build` directory from the most recent
+  compatible branch cache. This can reduce incremental build work, but does not
+  eliminate compilation or test execution.
+
+Caches are refreshed after successful runs. A cache hit confirms restoration,
+not necessarily a shorter overall workflow; compare step durations to measure
+actual savings. Toolchain changes and large source changes can still require a
+long build.
 
 ## What each result means
 
