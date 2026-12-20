@@ -54,7 +54,7 @@ jobs:
           git submodule update --init --recursive --depth=1
 
       # Reuse generated projects, downloaded dependencies, and incremental build outputs.
-      # Cache effectiveness is measured from restore/save step results in Actions.
+      # The submodule cache is validated separately from the build-output cache.
       # The run-specific key lets each successful run refresh the branch cache.
       - name: Restore Windows build cache
         uses: actions/cache@v4
