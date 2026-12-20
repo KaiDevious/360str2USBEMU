@@ -30,7 +30,28 @@ jobs:
       - name: Check out source and submodules
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          # Submodules are restored from cache below, then synchronized to the
+          # exact gitlink revisions recorded by this checkout.
+          submodules: false
+          persist-credentials: false
+
+      # Restore both submodule working trees and their Git metadata. Without the
+      # metadata, Git would have to clone the submodules again.
+      - name: Restore Git submodule cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            third_party
+            .git/modules
+          key: windows-submodules-${{ runner.os }}-${{ github.ref_name }}-${{ hashFiles('.gitmodules') }}-${{ github.run_id }}
+          restore-keys: |
+            windows-submodules-${{ runner.os }}-${{ github.ref_name }}-${{ hashFiles('.gitmodules') }}-
+
+      - name: Initialize and synchronize submodules
+        shell: cmd
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth=1
 
       # Reuse generated projects, downloaded dependencies, and incremental build outputs.
       # Cache effectiveness is measured from restore/save step results in Actions.
