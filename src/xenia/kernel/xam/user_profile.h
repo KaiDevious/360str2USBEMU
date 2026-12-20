@@ -226,8 +226,10 @@ class UserProfile {
 
   uint64_t xuid() const { return xuid_; }
   std::string name() const { return name_; }
-  uint32_t signin_state() const { return 1; }
-  uint32_t type() const { return 1 | 2; /* local | online profile? */ }
+  uint32_t signin_state() const { return signed_in_ ? 1 : 0; }
+  uint32_t type() const { return signed_in_ ? (1 | 2) : 0; }
+  bool is_signed_in() const { return signed_in_; }
+  void SetSignedIn(bool signed_in) { signed_in_ = signed_in; }
 
   void AddSetting(std::unique_ptr<Setting> setting);
   Setting* GetSetting(uint32_t setting_id);
@@ -235,6 +237,7 @@ class UserProfile {
  private:
   uint64_t xuid_;
   std::string name_;
+  bool signed_in_ = true;
   std::vector<std::unique_ptr<Setting>> setting_list_;
   std::unordered_map<uint32_t, Setting*> settings_;
 
