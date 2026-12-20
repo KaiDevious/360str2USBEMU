@@ -314,6 +314,7 @@ X_RESULT xeXamShowSigninUI() {
   if (cvars::headless) {
     // Preserve the previous headless behavior: no interactive profile change.
     kernel_state()->BroadcastNotification(0x0000000A, 1);
+    kernel_state()->BroadcastNotification(0x00000009, 0);
     return X_ERROR_SUCCESS;
   }
 
