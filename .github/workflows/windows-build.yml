@@ -54,7 +54,7 @@ jobs:
           git submodule update --init --recursive --depth=1
 
       # Reuse generated projects, downloaded dependencies, and incremental build outputs.
-      # The submodule cache is validated separately from the build-output cache.
+      # Full CI validates emulator changes and records both cache restore results.
       # The run-specific key lets each successful run refresh the branch cache.
       - name: Restore Windows build cache
         uses: actions/cache@v4
