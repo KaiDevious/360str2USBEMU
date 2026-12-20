@@ -28,8 +28,10 @@ namespace xam {
 
 X_HRESULT_result_t XamUserGetXUID_entry(dword_t user_index, dword_t type_mask,
                                         lpqword_t xuid_ptr) {
-  assert_true(type_mask == 1 || type_mask == 2 || type_mask == 3 ||
-              type_mask == 4 || type_mask == 7);
+  if (type_mask != 1 && type_mask != 2 && type_mask != 3 &&
+      type_mask != 4 && type_mask != 7) {
+    return X_E_INVALIDARG;
+  }
   if (!xuid_ptr) {
     return X_E_INVALIDARG;
   }
@@ -157,22 +159,25 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index,
                                       be<uint32_t>* buffer_size_ptr,
                                       uint8_t* buffer,
                                       XAM_OVERLAPPED* overlapped) {
-  if (!xuid_count) {
-    assert_null(xuids);
-  } else {
-    assert_true(xuid_count == 1);
-    assert_not_null(xuids);
-    // TODO(gibbed): allow proper lookup of arbitrary XUIDs
-    const auto& user_profile = kernel_state()->user_profile();
-    assert_true(static_cast<uint64_t>(xuids[0]) == user_profile->xuid());
-    // TODO(gibbed): we assert here, but in case a title passes xuid_count > 1
-    // until it's implemented for release builds...
-    xuid_count = 1;
+  // Only the current user's XUID is supported. Validate guest-provided
+  // arguments instead of asserting, so an unsupported request cannot abort
+  // the emulator in debug builds.
+  if ((!xuid_count && xuids) || (xuid_count && !xuids) || xuid_count > 1) {
+    return X_ERROR_INVALID_PARAMETER;
   }
-  assert_zero(unk);  // probably flags
+  if (xuid_count) {
+    // TODO(gibbed): allow proper lookup of arbitrary XUIDs.
+    const auto& user_profile = kernel_state()->user_profile();
+    if (static_cast<uint64_t>(xuids[0]) != user_profile->xuid()) {
+      return X_ERROR_NO_SUCH_USER;
+    }
+  }
+  if (unk) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
 
-  // must have at least 1 to 32 settings
-  if (setting_count < 1 || setting_count > 32) {
+  // Must have at least 1 to 32 settings and a valid settings array.
+  if (setting_count < 1 || setting_count > 32 || !setting_ids) {
     return X_ERROR_INVALID_PARAMETER;
   }
 
