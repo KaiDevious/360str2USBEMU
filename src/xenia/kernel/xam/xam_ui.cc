@@ -264,6 +264,80 @@ class MessageBoxDialog : public XamDialog {
   uint32_t chosen_button_ = 0;
 };
 
+class SigninDialog : public XamDialog {
+ public:
+  SigninDialog(xe::ui::ImGuiDrawer* imgui_drawer, bool signed_in)
+      : XamDialog(imgui_drawer), signed_in_(signed_in) {}
+
+  enum class Action { kNone, kSignIn, kSignOut };
+  Action action() const { return action_; }
+
+  void OnDraw(ImGuiIO& io) override {
+    constexpr char kTitle[] = "Local Profile";
+    if (!has_opened_) {
+      ImGui::OpenPopup(kTitle);
+      has_opened_ = true;
+    }
+    if (ImGui::BeginPopupModal(kTitle, nullptr,
+                               ImGuiWindowFlags_AlwaysAutoResize)) {
+      ImGui::TextUnformatted("This emulator profile is local only.");
+      ImGui::Text("Profile: %s", signed_in_ ? "User (signed in)" : "User (signed out)");
+      ImGui::Spacing();
+      if (!signed_in_ && ImGui::Button("Sign in")) {
+        action_ = Action::kSignIn;
+        ImGui::CloseCurrentPopup();
+        Close();
+      }
+      if (signed_in_ && ImGui::Button("Sign out")) {
+        action_ = Action::kSignOut;
+        ImGui::CloseCurrentPopup();
+        Close();
+      }
+      ImGui::SameLine();
+      if (ImGui::Button("Cancel")) {
+        ImGui::CloseCurrentPopup();
+        Close();
+      }
+      ImGui::EndPopup();
+    } else {
+      Close();
+    }
+  }
+
+ private:
+  bool has_opened_ = false;
+  bool signed_in_ = false;
+  Action action_ = Action::kNone;
+};
+
+X_RESULT xeXamShowSigninUI() {
+  if (cvars::headless) {
+    // Preserve the previous headless behavior: no interactive profile change.
+    kernel_state()->BroadcastNotification(0x0000000A, 1);
+    return X_ERROR_SUCCESS;
+  }
+
+  auto profile = kernel_state()->user_profile();
+  auto* drawer = kernel_state()->emulator()->imgui_drawer();
+  auto* dialog = new SigninDialog(drawer, profile->is_signed_in());
+  auto close = [profile](SigninDialog* dialog) -> X_RESULT {
+    switch (dialog->action()) {
+      case SigninDialog::Action::kSignIn:
+        profile->SetSignedIn(true);
+        kernel_state()->BroadcastNotification(0x0000000A, 1);
+        break;
+      case SigninDialog::Action::kSignOut:
+        profile->SetSignedIn(false);
+        kernel_state()->BroadcastNotification(0x0000000A, 0);
+        break;
+      case SigninDialog::Action::kNone:
+        break;
+    }
+    return X_ERROR_SUCCESS;
+  };
+  return xeXamDispatchDialog<SigninDialog>(dialog, close, 0);
+}
+
 // https://www.se7ensins.com/forums/threads/working-xshowmessageboxui.844116/
 dword_result_t XamShowMessageBoxUI_entry(
     dword_t user_index, lpu16string_t title_ptr, lpu16string_t text_ptr,
