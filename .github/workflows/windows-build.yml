@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   windows:
-    # [full-ci] validates local XAM profile sign-in and emulator targets.
+    # [full-ci] validates emulator targets and publishes a Windows x64 build artifact.
     # Fast validation still runs on every push and pull request.
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[full-ci]')
     name: Windows x64 (VS 2022 / MSVC v142)
