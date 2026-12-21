@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 360str2-development
+      - 360str2-novnc-remote
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
