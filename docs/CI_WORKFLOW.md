@@ -57,3 +57,12 @@ long build.
 The full workflow is intentionally not run for every ordinary push. Use it
 before milestones, after significant build-system or C++ changes, and whenever
 the fast check or local evidence suggests a deeper validation is needed.
+
+## Build artifacts
+
+After a successful full Windows build, the workflow uploads the contents of
+`build/bin/Windows/Release/` as the `360str2EMU-windows-x64` Actions artifact.
+The artifact is retained for 7 days and can be downloaded from that workflow
+run's **Artifacts** section. It is a build package for later testing/deployment,
+not a ready-to-use cloud VM. It contains no Dashboard, firmware, NAND, keys, or
+game files. The Dashboard launch path remains unverified at runtime.
